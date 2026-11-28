@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecureAssign</title>
+<style>
+:root{--bg:#eef2f4;--card:#fff;--tx:#10222b;--mu:#566a74;--ac:#0b6e6e;--acx:#fff;--bd:#cfdadf;--bad:#b3261e;--ok:#17703f;--wr:#9a5b00;--inp:#f8fafb}
+@media (prefers-color-scheme:dark){:root{--bg:#0e171b;--card:#16242a;--tx:#e6eef1;--mu:#92a8b1;--ac:#4fc1bd;--acx:#06201f;--bd:#2a3e46;--bad:#ff8a80;--ok:#6fd89b;--wr:#f2b45a;--inp:#101c21}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 8px}
+.mu{color:var(--mu);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin:14px 0}
+label{display:block;font-size:.88rem;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:6px;background:var(--inp);color:var(--tx);font:inherit}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media (max-width:560px){.g{grid-template-columns:1fr}}
+button,a.btn{display:inline-block;font:inherit;font-weight:600;padding:10px 16px;border-radius:6px;border:1px solid var(--ac);background:var(--ac);color:var(--acx);cursor:pointer;text-decoration:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a.btn:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.err{color:var(--bad);font-weight:600;margin-top:10px}
+.tag{display:inline-block;padding:1px 9px;border:1px solid var(--bd);border-radius:20px;font-size:.8rem}
+.chk{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--bd);flex:none}.dot.y{background:var(--ok)}.dot.n{background:var(--bad)}
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px}
+.rec{color:var(--bad);font-size:.85rem;font-weight:600}
+video{width:96px;height:72px;object-fit:cover;border-radius:6px;background:#000;transform:scaleX(-1)}
+.q{padding:14px 0;border-bottom:1px solid var(--bd)}.q:last-of-type{border:0}
+.q .t{font-weight:600;margin-bottom:8px}
+.o{display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:400;margin:0}.o input{width:auto}
+.ban{background:var(--wr);color:#fff;padding:10px 14px;border-radius:8px;margin:12px 0;font-weight:600}
+.lock{border:2px solid var(--bad);text-align:center;padding:28px}
+.ex{user-select:none;-webkit-user-select:none}
+.pid{font-size:.8rem;color:var(--mu);margin-top:12px}
+[hidden]{display:none!important}
+</style></head>
+<body><main>
+<h1>SecureAssign</h1>
+<div id="top" class="mu"></div>
+
+<section id="vDash" hidden><div id="dashList"></div></section>
+
+<section id="vForm" class="card" hidden>
+<h2>Confirm your details</h2>
+<p class="mu">Every field must match the official record, or the assignment will not open. Use English letters exactly as registered.</p>
+<div class="g">
+<div><label for="f_name">Full names</label><input id="f_name" autocomplete="off"></div>
+<div><label for="f_reg">Registration number</label><input id="f_reg" autocomplete="off"></div>
+<div><label for="f_level">Level</label><select id="f_level"><option>First year</option><option>Second year</option><option>Third year</option></select></div>
+<div><label for="f_year">Year of study</label><input id="f_year" placeholder="2026/2027" autocomplete="off"></div>
+<div><label for="f_dept">Department</label><input id="f_dept" autocomplete="off"></div>
+<div><label for="f_fac">Faculty</label><input id="f_fac" autocomplete="off"></div>
+<div><label for="f_mod">Module name</label><input id="f_mod" autocomplete="off"></div>
+<div><label for="f_code">Module code</label><input id="f_code" autocomplete="off"></div>
+</div>
+<label for="f_email">Your email (to receive your result)</label><input id="f_email" type="email" autocomplete="off">
+<label for="f_task">Task</label><input id="f_task" autocomplete="off">
+<p id="e1" class="err" hidden></p>
+<p><button id="b1">Check my details</button></p>
+</section>
+
+<section id="vDev" class="card" hidden>
+<h2>Device check</h2>
+<p class="mu">A front camera and a microphone are required. They stay on and are monitored for the whole assignment. Work alone, in a quiet place, and do not leave this window. Your timer starts when you allow access.</p>
+<div class="chk"><span class="dot" id="d1"></span>Camera</div>
+<div class="chk"><span class="dot" id="d2"></span>Microphone</div>
+<p id="e2" class="err" hidden></p>
+<p><button id="b2">Allow camera and microphone</button></p>
+</section>
+
+<section id="vExam" hidden>
+<div class="bar"><div><strong id="who"></strong><div class="mu" id="meta"></div></div>
+<div style="text-align:right"><div id="timer" style="font-weight:700;font-size:1.2rem">--:--</div><div class="rec">● Camera on</div></div><video id="cam" muted playsinline></video></div>
+<div id="ban" class="ban" hidden></div>
+<div id="lock" class="card lock" hidden><h2>Assignment paused</h2><p>You left the assignment window more than once. Your answers are saved. This page continues automatically when your lecturer approves you.</p></div>
+<div id="mic" class="card lock" hidden><h2>Microphone is off</h2><p>Turn your microphone back on to continue. Muting is not allowed.</p></div>
+<div id="paper" class="card ex"></div>
+<p><button id="sub">Submit assignment</button></p>
+</section>
+
+<section id="vDone" class="card" hidden><h2>Assignment submitted</h2><p>Your answers are saved. Your result will be emailed to you after the time ends for all students.</p><p><a class="btn" id="backDash" href="#">Back to my assignments</a></p></section>
+
+<section id="vErr" class="card" hidden><h2>Cannot continue</h2><p id="errTxt" class="err"></p></section>
+</main>
+
+<script>
+/* Paste your Apps Script Web app URL here (ends with /exec). */
+const API_URL = "https://script.google.com/macros/s/AKfycbxOi6Ci8qB2ymDDZ_4GJM0hzdx8fKaB2T-Jvi_AyDGUFtbOAaWQ8deVCwBuxxUDY-4t/exec";
+
+const $ = id => document.getElementById(id);
+const P = new URLSearchParams(location.search), AID = P.get("a"), SID = P.get("s"), KEY = P.get("k");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const views = ["vDash", "vForm", "vDev", "vExam", "vDone", "vErr"];
+const show = v => views.forEach(x => $(x).hidden = x !== v);
+async function call(action, data) {
+  const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, a: AID, s: SID, k: KEY, reg: F ? F.reg : "", tk: TK, ...data }) });
+  return r.json();
+}
+function fail(t) { $("errTxt").textContent = t; show("vErr"); }
+
+/* ---------- dashboard ---------- */
+const STAT = { NOT_STARTED: "Not started", IN_PROGRESS: "In progress", PENDING: "Paused: waiting for lecturer", SUBMITTED: "Submitted" };
+async function dash() {
+  if (!SID || !KEY) return fail("Open the personal link your lecturer sent you.");
+  try {
+    const j = await call("dash");
+    if (!j.ok) return fail(j.error || "Invalid link.");
+    $("top").textContent = j.name + " · " + j.reg;
+    const base = location.href.split("?")[0];
+    $("dashList").innerHTML = j.list.length ? j.list.map(a => {
+      const open = a.status === "open" && j.now >= a.opens && j.now <= a.closes && a.attempt !== "SUBMITTED" && a.attempt !== "PENDING";
+      const res = a.attempt === "SUBMITTED" ? (a.score !== null ? "Result: " + esc(a.score) + " / " + esc(a.total) : "Result will be emailed") : "";
+      const when = j.now < a.opens ? "Opens " + new Date(a.opens).toLocaleString() : (j.now > a.closes || a.status !== "open") ? "Closed" : "Closes " + new Date(a.closes).toLocaleString();
+      return `<div class="card"><h2>${esc(a.title)}</h2><p class="mu">${esc(a.mod)} (${esc(a.code)}) · ${esc(a.task)} · ${esc(a.minutes)} minutes</p>
+<p><span class="tag">${STAT[a.attempt] || esc(a.attempt)}</span> <span class="mu">${when}</span></p>${res ? `<p><strong>${res}</strong></p>` : ""}
+${open ? `<a class="btn" href="${base}?a=${encodeURIComponent(a.id)}&s=${encodeURIComponent(SID)}&k=${encodeURIComponent(a.k)}">${a.attempt === "IN_PROGRESS" ? "Continue" : "Start"}</a>` : ""}</div>`;
+    }).join("") : '<div class="card">No assignments yet.</div>';
+    show("vDash");
+  } catch (e) { fail("Cannot reach the server. Check your internet and try again."); }
+}
+
+/* ---------- assignment ---------- */
+let TK = "", F = null, D = null, stream = null, rec = null, left = 0, tick = null, aud = null, locked = false, ended = false, lastExit = 0, lastVoice = 0, micOff = false, saveT = null, pollT = null;
+const ANS = {};
+
+$("b1").onclick = async () => {
+  F = { name: $("f_name").value, reg: $("f_reg").value, level: $("f_level").value, year: $("f_year").value, dept: $("f_dept").value, fac: $("f_fac").value, mod: $("f_mod").value, code: $("f_code").value, task: $("f_task").value, email: $("f_email").value };
+  $("b1").disabled = true; $("e1").hidden = true;
+  try {
+    const j = await call("verify", { fields: F });
+    if (!j.ok) { $("e1").textContent = j.error; $("e1").hidden = false; return; }
+    D = j; TK = j.tk || ""; remember(); if (j.saved) Object.assign(ANS, j.saved);
+    if (j.pending) { show("vExam"); setupBar(); lock(); return; }
+    show("vDev");
+  } catch (e) { $("e1").textContent = "Cannot reach the server."; $("e1").hidden = false; }
+  finally { $("b1").disabled = false; }
+};
+
+$("b2").onclick = async () => {
+  $("e2").hidden = true;
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    if (!st.getVideoTracks().length || !st.getAudioTracks().length) throw new Error("missing");
+    stream = st; $("d1").className = "dot y"; $("d2").className = "dot y"; startExam();
+  } catch (e) {
+    $("d1").className = "dot n"; $("d2").className = "dot n";
+    $("e2").textContent = "No camera or microphone access. You cannot take this assignment without both. Allow access in your browser settings, or use a device that has them.";
+    $("e2").hidden = false;
+  }
+};
+
+function setupBar() { $("who").textContent = F.name; $("meta").textContent = D.title || ""; }
+function renderPaper() {
+  $("paper").innerHTML = D.questions.map((q, i) => `<div class="q"><div class="t">${i + 1}. ${esc(q.text)}</div>` +
+    q.options.map((o, j) => `<label class="o"><input type="radio" name="q${i}" value="${j}" ${ANS[q.id] === o ? "checked" : ""}> ${esc(o)}</label>`).join("") + `</div>`).join("") +
+    `<div class="pid">Paper ${esc(D.paperId)} · ${esc(F.reg)} · This paper is personal to you. Sharing it is a breach of academic rules.</div>`;
+  D.questions.forEach((q, i) => document.querySelectorAll(`input[name=q${i}]`).forEach(inp => inp.onchange = () => {
+    ANS[q.id] = q.options[inp.value]; clearTimeout(saveT); saveT = setTimeout(() => call("event", { type: "save", answers: ANS }), 800);
+  }));
+}
+function fmt(s) { s = Math.max(0, s); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function banner(m) { const b = $("ban"); b.textContent = m; b.hidden = false; clearTimeout(banner.t); banner.t = setTimeout(() => b.hidden = true, 9000); }
+
+function startExam() {
+  setupBar(); $("cam").srcObject = stream; $("cam").play().catch(() => { });
+  left = D.sec; $("timer").textContent = fmt(left); renderPaper(); show("vExam");
+  let an = null, buf = null;
+  try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaStreamSource(stream); an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an); buf = new Uint8Array(an.fftSize); } catch (e) { }
+  tick = setInterval(() => {
+    if (ended) return;
+    left--; $("timer").textContent = fmt(left);
+    if (left <= 0) { submit(true); return; }
+    const at = stream.getAudioTracks()[0], off = !at || at.muted || !at.enabled || at.readyState !== "live";
+    if (off !== micOff) { micOff = off; $("mic").hidden = !off; call("event", { type: off ? "mic_off" : "mic_on", msg: "Microphone state changed" }); }
+  }, 1000);
+  let loud = 0;
+  aud = setInterval(() => {
+    if (ended || locked || !an) return;
+    an.getByteTimeDomainData(buf); let s = 0; for (const v of buf) { const d = (v - 128) / 128; s += d * d; }
+    loud = Math.sqrt(s / buf.length) > 0.1 ? loud + 1 : 0;
+    if (loud >= 12 && Date.now() - lastVoice > 20000) { lastVoice = Date.now(); loud = 0; voice(); }
+  }, 250);
+}
+
+async function voice() {
+  try {
+    const j = await call("event", { type: "voice", msg: "Sustained speech or noise" });
+    banner(j.voice <= 1 ? "Warning: speech or loud noise was detected. Work quietly and alone. A repeat will be reported to your lecturer." : "Repeated speech or noise. This has been reported to your lecturer.");
+  } catch (e) { }
+}
+async function exited(why) {
+  if (!$("vExam") || $("vExam").hidden || ended || locked) return;
+  const now = Date.now(); if (now - lastExit < 1500) return; lastExit = now;
+  try {
+    const j = await call("event", { type: "exit", msg: why });
+    if (j.pending) lock(); else banner("Warning: you left the assignment window. Leaving again pauses your assignment until your lecturer approves.");
+  } catch (e) { }
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) exited("tab hidden"); });
+window.addEventListener("blur", () => exited("window lost focus"));
+document.addEventListener("contextmenu", e => { if (!$("vExam").hidden) e.preventDefault(); });
+document.addEventListener("copy", e => { if (!$("vExam").hidden) { e.preventDefault(); call("event", { type: "copy", msg: "Copy attempt blocked" }); } });
+
+function lock() {
+  locked = true; $("lock").hidden = false; $("paper").hidden = true; $("sub").hidden = true;
+  clearInterval(pollT);
+  pollT = setInterval(async () => {
+    try {
+      const j = await call("event", { type: "poll" });
+      if (j.ok && !j.pending) {
+        clearInterval(pollT);
+        const v = await call("verify", { fields: F });
+        if (!v.ok) { fail(v.error); return; }
+        D = v; Object.assign(ANS, v.saved || {}); left = v.sec; locked = false; lastExit = Date.now();
+        $("lock").hidden = true; $("paper").hidden = false; $("sub").hidden = false; renderPaper();
+        if (!stream) show("vDev");
+      }
+    } catch (e) { }
+  }, 10000);
+}
+
+async function submit(auto) {
+  if (ended) return;
+  if (!auto && !confirm("Submit your assignment now?")) return;
+  ended = true; clearInterval(tick); clearInterval(aud);
+  try { const j = await call("submit", { answers: ANS }); if (!j.ok) { ended = false; banner(j.error || "Could not submit. Try again."); return; } }
+  catch (e) { ended = false; banner("No connection. Your answers are saved. Try submitting again."); return; }
+  try { rec && rec.state !== "inactive" && rec.stop(); } catch (e) { }
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  show("vDone");
+}
+$("sub").onclick = () => submit(false);
+$("backDash").onclick = e => { e.preventDefault(); const dk = sessionStorage.getItem("dk"); location.href = location.href.split("?")[0] + (SID && dk ? "?s=" + encodeURIComponent(SID) + "&k=" + encodeURIComponent(dk) : ""); };
+try { if (!AID && KEY) sessionStorage.setItem("dk", KEY); } catch (e) { }
+
+/* ---------- open-link mode: remember assignments on this device ---------- */
+function remember() {
+  try {
+    localStorage.setItem("sa_reg", F.reg);
+    const L = JSON.parse(localStorage.getItem("sa_items") || "[]");
+    if (!L.some(x => x.a === AID)) L.push({ a: AID, k: KEY });
+    localStorage.setItem("sa_items", JSON.stringify(L));
+  } catch (e) { }
+}
+async function myDash() {
+  let L = [], reg = "";
+  try { L = JSON.parse(localStorage.getItem("sa_items") || "[]"); reg = localStorage.getItem("sa_reg") || ""; } catch (e) { }
+  if (!L.length || !reg) return fail("Open the link your lecturer gave you to start an assignment. Your assignments will then appear here.");
+  try {
+    const j = await call("mystatus", { items: L, reg });
+    if (!j.ok) return fail(j.error || "Error");
+    $("top").textContent = "My assignments · " + reg;
+    const base = location.href.split("?")[0];
+    $("dashList").innerHTML = j.list.map(a => {
+      const can = a.status === "open" && j.now <= a.closes && a.attempt !== "SUBMITTED";
+      const res = a.attempt === "SUBMITTED" ? (a.score !== null ? "Result: " + esc(a.score) + " / " + esc(a.total) : "Result will be emailed") : "";
+      return `<div class="card"><h2>${esc(a.title)}</h2><p class="mu">${esc(a.mod)} (${esc(a.code)}) · ${esc(a.task)} · ${esc(a.minutes)} minutes</p>
+<p><span class="tag">${STAT[a.attempt] || esc(a.attempt)}</span> <span class="mu">${can ? "Closes " + new Date(a.closes).toLocaleString() : "Closed"}</span></p>${res ? `<p><strong>${res}</strong></p>` : ""}
+${can ? `<a class="btn" href="${base}?a=${encodeURIComponent(a.id)}&k=${encodeURIComponent(a.k)}">${a.attempt === "NOT_STARTED" ? "Start" : "Continue"}</a>` : ""}</div>`;
+    }).join("") || '<div class="card">No assignments yet.</div>';
+    show("vDash");
+  } catch (e) { fail("Cannot reach the server. Check your internet and try again."); }
+}
+
+if (API_URL.indexOf("PASTE_") === 0) fail("The system is not set up yet: the lecturer must set API_URL inside student.html.");
+else if (AID) { show("vForm"); $("top").textContent = "Assignment"; } else if (SID) dash(); else myDash();
+</script></body></html>
